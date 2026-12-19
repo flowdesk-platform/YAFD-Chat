@@ -1,0 +1,72 @@
+[project]
+name = "yafd-chat"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+  "fastapi>=0.141.1,<1", "uvicorn[standard]>=0.54,<1",
+  "sqlalchemy[asyncio]>=2.1.1,<2.2", "asyncpg>=0.31,<1", "alembic>=1.20,<2",
+  "pydantic-settings>=2.15,<3", "pydantic>=2.13,<3",
+  "anyio>=4,<5", "httpx>=0.28,<1", "pyjwt[crypto]>=2.10,<3", "wsproto>=1.2,<2", "yafd-security==0.1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv.sources]
+yafd-security = { path = "vendor/yafd_security-0.1.0-py3-none-any.whl" }
+
+[dependency-groups]
+dev = [
+  "mypy>=1.14,<3", "pre-commit>=4,<5", "pytest>=9,<10",
+  "pytest-asyncio>=1.4,<2", "pytest-cov>=7,<8", "ruff>=0.17.5,<1",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "B",
+    "UP",
+    "ASYNC",
+    "S",
+    "N",
+    "RUF",
+]
+
+ignore = [
+    "S101",
+    "S106",
+    "S104",
+]
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+explicit_package_bases = true
+plugins = ["pydantic.mypy"]
+mypy_path = ["src"]
+files = ["src/yafd_chat"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["integration: requires a dedicated temporary PostgreSQL database"]
+addopts = ["-ra", "--cov=yafd_chat", "--cov-branch", "--cov-report=term-missing"]
